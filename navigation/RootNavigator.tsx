@@ -8,6 +8,7 @@ import HomeScreen from "../screens/HomeScreen";
 import QuizScreen from "../screens/QuizScreen";
 import ResultsScreen from "../screens/ResultsScreen";
 import DrawerContent from "./DrawerContent";
+import ScoreScreen from "../screens/ScoreScreen";
 import { getFocusedRouteNameFromRoute } from "@react-navigation/native";
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
@@ -29,6 +30,11 @@ function HomeStack() {
                 name="Quiz"
                 component={QuizScreen}
             />
+
+            <Stack.Screen
+                name="Score"
+                component={ScoreScreen}
+            />
         </Stack.Navigator>
     );
 }
@@ -46,9 +52,10 @@ export function RootNavigator() {
                         getFocusedRouteNameFromRoute(route) ?? 'Home';
 
                     const isQuiz = activeRouteName === 'Quiz';
+                    const isScore = activeRouteName === 'Score';
 
                     return {
-                        title: isQuiz ? 'Test' : 'Main',
+                        title: isQuiz ? 'Test' : isScore? 'Wynik' : 'Main',
 
                         headerLeft: isQuiz
                             ? () => (
