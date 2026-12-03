@@ -1,16 +1,69 @@
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { NavigationContainer} from '@react-navigation/native';
 import { RootNavigator } from './navigation/RootNavigator.tsx';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useEffect, useState } from 'react';
+
+import WelcomeScreen from './screens/WelcomeScreen';
+import { hasAcceptedTerms, acceptTerms } from './storage/storage.ts';
 
 export default function App() {
+
+  const [accepted, setAccepted] = useState<boolean | null>(null);
+
+useEffect(() => {
+  async function checkAcceptance() {
+    try {
+      console.log('Checking terms acceptance...');
+
+      const result = await hasAcceptedTerms();
+
+      console.log('Acceptance result:', result);
+
+      setAccepted(result);
+    } catch (error) {
+      console.error('Error checking acceptance:', error);
+    }
+  }
+
+  checkAcceptance();
+}, []);
+
+  async function handleAccept() {
+    try {
+      console.log('Saving acceptance...');
+
+      await acceptTerms();
+
+      console.log('Acceptance saved!');
+
+      setAccepted(true);
+    } catch (error) {
+      console.error('Error saving acceptance:', error);
+    }
+  }
+
+  if (accepted === null) {
+    return (
+      <View style={styles.loading}>
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
+
   return (
     <SafeAreaProvider>
-      <NavigationContainer>
+      {!accepted ? (
+        <WelcomeScreen onAccept={handleAccept} />
+      ) : (
+        <NavigationContainer>
           <RootNavigator></RootNavigator>
         </NavigationContainer>
+
+      )}
+
     </SafeAreaProvider>
   );
 }
@@ -22,4 +75,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+
+    loading: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      backgroundColor: '#fff',
+    },
 });

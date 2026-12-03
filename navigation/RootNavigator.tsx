@@ -1,6 +1,8 @@
+
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { HomeStackParamList, RootDrawerParamList } from "./types";
 import { createDrawerNavigator } from "@react-navigation/drawer";
+import { Pressable, Text } from "react-native";
 
 import HomeScreen from "../screens/HomeScreen";
 import QuizScreen from "../screens/QuizScreen";
@@ -13,24 +15,68 @@ const Drawer = createDrawerNavigator<RootDrawerParamList>();
 
 function HomeStack() {
     return (
-        <Stack.Navigator screenOptions={{headerShown: false}}>
-            <Stack.Screen name="Home" component={HomeScreen} options={{ title: 'Quiz' }} />
-            <Stack.Screen name="Quiz" component={QuizScreen} options={{title: 'Test'}} />
+        <Stack.Navigator
+            screenOptions={{
+                headerShown: false,
+            }}
+        >
+            <Stack.Screen
+                name="Home"
+                component={HomeScreen}
+            />
+
+            <Stack.Screen
+                name="Quiz"
+                component={QuizScreen}
+            />
         </Stack.Navigator>
-    )
+    );
 }
 
 export function RootNavigator() {
     return (
-        <Drawer.Navigator drawerContent={(props) => <DrawerContent{...props}/>}>
-            <Drawer.Screen name="Main" component={HomeStack} options={({ route }) => ({
-                title:
-                    getFocusedRouteNameFromRoute(route) === 'Quiz'
-                        ? 'Quiz'
-                        : 'Main',
-            })}
+        <Drawer.Navigator
+            drawerContent={(props) => <DrawerContent {...props} />}
+        >
+            <Drawer.Screen
+                name="Main"
+                component={HomeStack}
+                options={({ route, navigation }) => {
+                    const activeRouteName =
+                        getFocusedRouteNameFromRoute(route) ?? 'Home';
+
+                    const isQuiz = activeRouteName === 'Quiz';
+
+                    return {
+                        title: isQuiz ? 'Test' : 'Main',
+
+                        headerLeft: isQuiz
+                            ? () => (
+                                <Pressable
+                                    onPress={() => navigation.navigate('Main', {
+                                        screen: 'Home',
+                                    })}
+                                    style={{ paddingRight: 16 }}
+                                >
+                                    <Text style={{ fontSize: 24 }}>
+                                        ←
+                                    </Text>
+                                </Pressable>
+                            )
+                            : undefined,
+
+                        swipeEnabled: !isQuiz,
+                    };
+                }}
             />
-            <Drawer.Screen name="Results" component={ResultsScreen} options={{ title: 'Results' }} />
+
+            <Drawer.Screen
+                name="Results"
+                component={ResultsScreen}
+                options={{
+                    title: 'Results',
+                }}
+            />
         </Drawer.Navigator>
     );
 }
