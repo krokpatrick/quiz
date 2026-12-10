@@ -1,8 +1,10 @@
+import { useRemote } from '../api/useRemote';
+import RemoteStatus from '../components/RemoteStatus';
 import { FONTS } from '../styles/fonts';
 
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { HomeStackParamList } from "../navigation/types";
-import { View, Text, StyleSheet, Pressable, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 
 import type { Task } from "../data/tasks";
 import { fetchTasks } from "../api/client";
@@ -30,28 +32,12 @@ export default function QuizScreen({ route, navigation }: Props) {
 function QuizLoader({ route, navigation }: Props) {
     const { testId } = route.params;
 
-    const [tasks, setTasks] = useState<Task[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(false);
-    const [attempt, setAttempt] = useState(0);
+    const { data, loading, error, reload } = useRemote(() => fetchTasks(testId));
 
-    useEffect(() => {
-        let active = true;
-        setLoading(true);
-        setError(false);
-        setTasks([]);
-        fetchTasks(testId).then(value => {
-            if (active) setTasks(value);
-        }).catch(err => {
-            console.error('Error loading questions:', err);
-            if (active) setError(true);
-        }).finally(() => { if (active) setLoading(false); });
-        return () => { active = false; };
-    }, [testId, attempt]);
-
-    if (loading) return <ActivityIndicator size="large" />;
-    if (error) return <Pressable onPress={() => setAttempt(n => n + 1)}><Text style={styles.answerText}>Error loading questions. Tap to retry.</Text></Pressable>;
-    return <QuizGame key={`${testId}-${attempt}`} tasks={tasks} testId={testId} navigation={navigation} />;
+    if (loading || error) {
+        return <RemoteStatus loading={loading} error={error} reload={reload} />;
+    }
+    return <QuizGame tasks={data ?? []} testId={testId} navigation={navigation} />;
 }
 
 function QuizGame({ tasks, testId, navigation }: { tasks: Task[]; testId: string; navigation: Props['navigation'] }) {
