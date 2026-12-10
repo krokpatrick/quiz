@@ -1,5 +1,6 @@
 
-import { useCallback, useState } from 'react';
+import { useRemote } from '../api/useRemote';
+import RemoteStatus from '../components/RemoteStatus';
 import { FONTS } from '../styles/fonts';
 
 import {
@@ -10,47 +11,19 @@ import {
     RefreshControl,
 } from 'react-native';
 
-import { useFocusEffect } from '@react-navigation/native';
+import { useIsFocused } from '@react-navigation/native';
 
 import { Result } from '../data/results';
 import { fetchResults } from '../api/client';
 
 export default function ResultsScreen() {
-    const [results, setResults] = useState<Result[]>([]);
-    const [refreshing, setRefreshing] = useState(false);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(false);
+    const isFocused = useIsFocused();
+    return isFocused ? <ResultsContent /> : null;
+}
 
-    const loadResults = useCallback(async () => {
-        try {
-            setError(false);
-
-            const serverResults = await fetchResults();
-
-            setResults(serverResults);
-        } catch (error) {
-            console.error('Error loading results:', error);
-            setError(true);
-        } finally {
-            setLoading(false);
-        }
-    }, []);
-
-    useFocusEffect(
-        useCallback(() => {
-            loadResults();
-        }, [loadResults])
-    );
-
-    async function refresh() {
-        setRefreshing(true);
-
-        try {
-            await loadResults();
-        } finally {
-            setRefreshing(false);
-        }
-    }
+function ResultsContent() {
+    const { data, loading, error, reload } = useRemote(fetchResults);
+    const results = data ?? [];
 
     function renderResult({ item }: { item: Result }) {
         return (
@@ -87,23 +60,22 @@ export default function ResultsScreen() {
     return (
         <View style={styles.container}>
 
-            <FlatList
+            <RemoteStatus loading={loading} error={error} reload={reload} />
+            {!loading && !error && <FlatList
                 data={results}
                 keyExtractor={(item) => item.id}
                 renderItem={renderResult}
 
                 refreshControl={
                     <RefreshControl
-                        refreshing={refreshing}
-                        onRefresh={refresh}
+                        refreshing={loading}
+                        onRefresh={() => void reload()}
                     />
                 }
 
                 ListEmptyComponent={
                     <Text style={styles.empty}>
-                        {loading
-                            ? 'Ładowanie wyników...'
-                            : 'Nie ma jeszcze żadnych wyników.'}
+                        Nie ma jeszcze żadnych wyników.
                     </Text>
                 }
 
@@ -112,7 +84,7 @@ export default function ResultsScreen() {
                         ? styles.emptyContainer
                         : styles.list
                 }
-            />
+            />}
 
         </View>
     );
@@ -133,6 +105,7 @@ const styles = StyleSheet.create({
         padding: 20,
     },
     empty: {
+        fontFamily: FONTS.body,
         fontSize: 16,
         color: '#777',
         textAlign: 'center',

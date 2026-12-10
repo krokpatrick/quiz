@@ -3,6 +3,7 @@ import { FONTS } from '../styles/fonts';
 import { DrawerContentComponentProps, DrawerContentScrollView, DrawerItem, DrawerItemList } from "@react-navigation/drawer";
 import { useTests } from "../data/TestsContext";
 import { Text, StyleSheet } from "react-native";
+import RemoteStatus from '../components/RemoteStatus';
 
 export default function DrawerContent(props: DrawerContentComponentProps) {
 
@@ -51,9 +52,18 @@ export default function DrawerContent(props: DrawerContentComponentProps) {
 
                 <Text style={styles.navText}>Wyniki</Text>
 
-                {loading && <Text style={styles.navText}>Loading tests...</Text>}
-                {error && <DrawerItem label="Error loading tests. Retry" labelStyle={{ fontFamily: FONTS.body }} onPress={reload} />}
-                {tests.map((test) => (
+                <RemoteStatus
+                    loading={loading}
+                    error={error}
+                    reload={reload}
+                />
+
+                {!loading && !error && tests.length === 0 && (
+                    <Text style={styles.navText}>
+                        No tests available.
+                    </Text>
+                )}
+                {!loading && !error && tests.map((test) => (
                     <DrawerItem
                         key={test.id}
                         labelStyle={{ fontFamily: FONTS.body, fontWeight: "normal" }}

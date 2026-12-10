@@ -4,6 +4,7 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { useTests } from '../data/TestsContext';
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FONTS } from '../styles/fonts';
+import RemoteStatus from '../components/RemoteStatus';
 
 
 
@@ -14,7 +15,18 @@ export default function HomeScreen() {
 
     return (
         <View style={styles.container}>
-            {tests.map((test) => (
+            <RemoteStatus
+                loading={loading}
+                error={error}
+                reload={reload}
+            />
+
+            {!loading && !error && tests.length === 0 && (
+                <Text style={styles.body}>
+                    No tests available.
+                </Text>
+            )}
+            {!loading && !error && tests.map((test) => (
                 <Pressable key={test.id} style={styles.test} onPress={() => navigation.navigate('Quiz', { testId: test.id})}>
                     <Text style={ styles.title }>{test.name}</Text>
                     <Text style={ styles.body }>{test.description}</Text>
