@@ -1,9 +1,11 @@
 import { View, Text, StyleSheet, Alert, Pressable, TextInput } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { HomeStackParamList } from '../navigation/types';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Result } from '../data/results';
 import { saveResult } from '../storage/storage';
+import { sendResult } from '../api/client';
+import { useTests } from '../data/TestsContext';
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Score'>;
 
@@ -13,6 +15,15 @@ export default function ScoreScreen({ route, navigation }: Props) {
     const [nick, setNick] = useState('');
     const [saved, setSaved] = useState(false);
     const [saving, setSaving] = useState(false);
+
+    const { tests } = useTests();
+
+    const testName =
+        tests.find(test => test.id === testId)?.name
+        ?? testId;
+
+    const [sent, setSent] = useState(false);
+    const busy = useRef(false);
 
     const percentage = total > 0
         ? Math.round((score / total) * 100)
@@ -32,31 +43,53 @@ export default function ScoreScreen({ route, navigation }: Props) {
         const trimmedNick = nick.trim();
 
         if (!trimmedNick) {
-            Alert.alert('Brak pseudonimu', 'Wpisz swój psudonim');
+            Alert.alert(
+                'Brak pseudonimu',
+                'Wpisz swój pseudonim'
+            );
             return;
         }
 
-        if (saving || saved) return;
+        if (busy.current || saved) return;
 
+        busy.current = true;
         setSaving(true);
 
         try {
             const result: Result = {
-                id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+                id: `${Date.now()}-${Math.random()
+                    .toString(36).slice(2)}`,
                 nick: trimmedNick,
                 score,
                 total,
-                type: testId,
+                type: testName,
                 date: getCurrentDate(),
             };
 
+            // First: always save locally.
             await saveResult(result);
 
             setSaved(true);
+
+            // Second: try to send to the server.
+            try {
+                await sendResult(result);
+                setSent(true);
+            } catch (error) {
+                console.error(
+                    'Error sending result:',
+                    error
+                );
+            }
         } catch (error) {
             console.error('Error saving result:', error);
-            Alert.alert('Błąd', 'Nie udało się zapisać wyniku.');
+
+            Alert.alert(
+                'Błąd',
+                'Nie udało się zapisać wyniku.'
+            );
         } finally {
+            busy.current = false;
             setSaving(false);
         }
     }
@@ -110,11 +143,13 @@ export default function ScoreScreen({ route, navigation }: Props) {
                 disabled={saved || saving}
             >
                 <Text style={styles.saveButtonText}>
-                    {saved
-                        ? 'Zapisano wynik'
-                        : saving
-                        ? 'Zapisywanie...'
-                        : 'Zapisz wynik'}
+                    {saving
+                        ? 'Saving and sending...'
+                        : sent
+                        ? 'Sent'
+                        : saved
+                        ? 'Saved on this device'
+                        : 'Save and send result'}
                 </Text>
             </Pressable>
 

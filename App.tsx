@@ -14,6 +14,8 @@ import { LibreCaslonCondensed_700Bold } from '@expo-google-fonts/libre-caslon-co
 import { Roboto_400Regular } from '@expo-google-fonts/roboto';
 import { FONTS } from './styles/fonts.ts';
 
+import { TestsProvider } from './data/TestsContext';
+
 export default function App() {
 
   const [accepted, setAccepted] = useState<boolean | null>(null);
@@ -69,7 +71,9 @@ useEffect(() => {
         <WelcomeScreen onAccept={handleAccept} />
       ) : (
         <NavigationContainer>
-          <RootNavigator></RootNavigator>
+            <TestsProvider>
+                <RootNavigator />
+            </TestsProvider>
         </NavigationContainer>
 
       )}

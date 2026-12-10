@@ -13,19 +13,24 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 
 import { Result } from '../data/results';
-import { getResults } from '../storage/storage';
+import { fetchResults } from '../api/client';
 
 export default function ResultsScreen() {
     const [results, setResults] = useState<Result[]>([]);
     const [refreshing, setRefreshing] = useState(false);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(false);
 
     const loadResults = useCallback(async () => {
         try {
-            const storedResults = await getResults();
-            setResults(storedResults);
+            setError(false);
+
+            const serverResults = await fetchResults();
+
+            setResults(serverResults);
         } catch (error) {
             console.error('Error loading results:', error);
+            setError(true);
         } finally {
             setLoading(false);
         }

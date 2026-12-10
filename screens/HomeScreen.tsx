@@ -1,7 +1,7 @@
 import { useNavigation } from "@react-navigation/native";
 import { HomeNavigation } from "../navigation/types";
 import { View, Text, Pressable, StyleSheet } from "react-native";
-import { TESTS } from "../data/tests"
+import { useTests } from '../data/TestsContext';
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FONTS } from '../styles/fonts';
 
@@ -10,10 +10,11 @@ import { FONTS } from '../styles/fonts';
 export default function HomeScreen() {
     const navigation = useNavigation<HomeNavigation>();
     const insets = useSafeAreaInsets();    
+    const { tests, loading, error, reload } = useTests();
 
     return (
         <View style={styles.container}>
-            {TESTS.map((test) => (
+            {tests.map((test) => (
                 <Pressable key={test.id} style={styles.test} onPress={() => navigation.navigate('Quiz', { testId: test.id})}>
                     <Text style={ styles.title }>{test.name}</Text>
                     <Text style={ styles.body }>{test.description}</Text>
