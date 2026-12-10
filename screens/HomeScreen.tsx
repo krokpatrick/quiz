@@ -3,6 +3,7 @@ import { HomeNavigation } from "../navigation/types";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { TESTS } from "../data/tests"
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { FONTS } from '../styles/fonts';
 
 
 
@@ -14,8 +15,8 @@ export default function HomeScreen() {
         <View style={styles.container}>
             {TESTS.map((test) => (
                 <Pressable key={test.id} style={styles.test} onPress={() => navigation.navigate('Quiz', { testId: test.id})}>
-                    <Text>{test.name}</Text>
-                    <Text>{test.description}</Text>
+                    <Text style={ styles.title }>{test.name}</Text>
+                    <Text style={ styles.body }>{test.description}</Text>
                     <Text>{test.numberOfTasks} pytań</Text>
                 </Pressable>
             ))}
@@ -37,11 +38,17 @@ const styles = StyleSheet.create({
         flex: 1,
         padding: 16,
     },
+    title: {
+        fontFamily: FONTS.heading
+    },
     test: {
         padding: 16,
         marginBottom: 12,
         borderWidth: 1,
         borderRadius: 8,
+    },
+    body: {
+        fontFamily: FONTS.body
     },
     footer: {
         marginTop: 'auto',
@@ -56,6 +63,7 @@ const styles = StyleSheet.create({
     footerText: {
         fontWeight: 'bold',
         color: 'white',
+        fontFamily: FONTS.heading
     },
 })
 

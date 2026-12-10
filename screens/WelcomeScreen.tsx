@@ -1,4 +1,5 @@
 import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { FONTS } from '../styles/fonts';
 
 type Props = {
     onAccept: () => void;
@@ -39,10 +40,12 @@ const styles = StyleSheet.create({
         fontSize: 28,
         fontWeight: 'bold',
         marginBottom: 20,
+        fontFamily: FONTS.heading
     },
     description: {
         textAlign: 'center',
         marginBottom: 30,
+        fontFamily: FONTS.body
     },
     button: {
         backgroundColor: '#1e1192',

@@ -2,6 +2,7 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { HomeStackParamList } from "../navigation/types";
 import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { FONTS } from "../styles/fonts"; 
 
 import { TASKS } from "../data/tasks";
 import { useEffect, useState } from "react";
@@ -157,6 +158,7 @@ const styles = StyleSheet.create({
     question: {
         fontSize: 22,
         fontWeight: 'bold',
+        fontFamily: FONTS.heading
     },
     answers: {
         gap: 12,
@@ -166,6 +168,7 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: '#ccc',
         borderRadius: 8,
+        fontFamily: FONTS.body
     },
     selectedAnswer: {
         backgroundColor: '#dcd8ff',
