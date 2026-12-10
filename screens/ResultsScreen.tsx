@@ -1,5 +1,6 @@
 
 import { useCallback, useState } from 'react';
+import { FONTS } from '../styles/fonts';
 
 import {
     View,
@@ -147,23 +148,28 @@ const styles = StyleSheet.create({
     nickname: {
         fontSize: 18,
         fontWeight: 'bold',
+        fontFamily: FONTS.heading
     },
     date: {
         fontSize: 13,
         color: '#777',
+        fontFamily: FONTS.heading
     },
     testType: {
         fontSize: 15,
         marginBottom: 5,
+        fontFamily: FONTS.body
     },
     score: {
         fontSize: 16,
         marginTop: 5,
+        fontFamily: FONTS.body
     },
     percentage: {
         fontSize: 20,
         fontWeight: 'bold',
         color: '#1e1192',
         marginTop: 8,
+        fontFamily: FONTS.body
     },
 });

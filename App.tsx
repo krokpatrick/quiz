@@ -9,9 +9,19 @@ import { useEffect, useState } from 'react';
 import WelcomeScreen from './screens/WelcomeScreen';
 import { hasAcceptedTerms, acceptTerms } from './storage/storage.ts';
 
+import { useFonts } from 'expo-font';
+import { LibreCaslonCondensed_700Bold } from '@expo-google-fonts/libre-caslon-condensed';
+import { Roboto_400Regular } from '@expo-google-fonts/roboto';
+import { FONTS } from './styles/fonts.ts';
+
 export default function App() {
 
   const [accepted, setAccepted] = useState<boolean | null>(null);
+
+  const [fontsReady] = useFonts({
+    [FONTS.heading]: LibreCaslonCondensed_700Bold,
+    [FONTS.body]: Roboto_400Regular,
+  });
 
 useEffect(() => {
   async function checkAcceptance() {
@@ -45,7 +55,7 @@ useEffect(() => {
     }
   }
 
-  if (accepted === null) {
+  if (accepted === null || !fontsReady) {
     return (
       <View style={styles.loading}>
         <ActivityIndicator size="large" />
