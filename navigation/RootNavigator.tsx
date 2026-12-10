@@ -1,3 +1,4 @@
+import { FONTS } from '../styles/fonts';
 
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { HomeStackParamList, RootDrawerParamList } from "./types";
@@ -42,6 +43,7 @@ function HomeStack() {
 export function RootNavigator() {
     return (
         <Drawer.Navigator
+            screenOptions={{ headerTitleStyle: { fontFamily: FONTS.heading, fontWeight: "normal" } }}
             drawerContent={(props) => <DrawerContent {...props} />}
         >
             <Drawer.Screen
@@ -65,7 +67,7 @@ export function RootNavigator() {
                                     })}
                                     style={{ paddingRight: 16 }}
                                 >
-                                    <Text style={{ fontSize: 24 }}>
+                                    <Text style={{ fontSize: 24, fontFamily: FONTS.body }}>
                                         ←
                                     </Text>
                                 </Pressable>

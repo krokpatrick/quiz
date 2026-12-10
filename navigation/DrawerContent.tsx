@@ -1,10 +1,12 @@
+import { FONTS } from '../styles/fonts';
 
 import { DrawerContentComponentProps, DrawerContentScrollView, DrawerItem, DrawerItemList } from "@react-navigation/drawer";
-import { TESTS } from "../data/tests";
+import { useTests } from "../data/TestsContext";
 import { Text, StyleSheet } from "react-native";
 
 export default function DrawerContent(props: DrawerContentComponentProps) {
 
+    const { tests, loading, error, reload } = useTests();
     const activeDrawerRoute = props.state.routes[props.state.index];
 
     const mainRoute = props.state.routes.find(
@@ -25,6 +27,7 @@ export default function DrawerContent(props: DrawerContentComponentProps) {
         <DrawerContentScrollView {...props}>
 
                 <DrawerItem
+                    labelStyle={{ fontFamily: FONTS.body, fontWeight: "normal" }}
                     label="Main"
                     focused={
                         activeDrawerRoute.name === 'Main' &&
@@ -38,6 +41,7 @@ export default function DrawerContent(props: DrawerContentComponentProps) {
                     />
 
                 <DrawerItem
+                    labelStyle={{ fontFamily: FONTS.body, fontWeight: "normal" }}
                     label="Results"
                     focused={activeDrawerRoute.name === 'Results'}
                     onPress={() => 
@@ -47,9 +51,12 @@ export default function DrawerContent(props: DrawerContentComponentProps) {
 
                 <Text style={styles.navText}>Wyniki</Text>
 
-                {TESTS.map((test) => (
+                {loading && <Text style={styles.navText}>Loading tests...</Text>}
+                {error && <DrawerItem label="Error loading tests. Retry" labelStyle={{ fontFamily: FONTS.body }} onPress={reload} />}
+                {tests.map((test) => (
                     <DrawerItem
                         key={test.id}
+                        labelStyle={{ fontFamily: FONTS.body, fontWeight: "normal" }}
                         label={test.name}
                         focused={
                             activeDrawerRoute.name === 'Main' && activeScreen?.name === 'Quiz' && activeTestId === test.id
@@ -71,7 +78,7 @@ export default function DrawerContent(props: DrawerContentComponentProps) {
 const styles= StyleSheet.create({
     navText: {
         fontSize: 13,
-        fontWeight: 'bold',
+        fontFamily: FONTS.heading,
         marginLeft: 16,
         marginTop: 20,
         marginBottom: 8,
