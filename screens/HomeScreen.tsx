@@ -5,16 +5,18 @@ import { useTests } from '../data/TestsContext';
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FONTS } from '../styles/fonts';
 import RemoteStatus from '../components/RemoteStatus';
+import DataSourceNotice from '../components/DataSourceNotice';
 
 
 
 export default function HomeScreen() {
     const navigation = useNavigation<HomeNavigation>();
     const insets = useSafeAreaInsets();    
-    const { tests, loading, error, reload } = useTests();
+    const { tests, loading, error, reload, source } = useTests();
 
     return (
         <View style={styles.container}>
+            <DataSourceNotice source={source} />
             <RemoteStatus
                 loading={loading}
                 error={error}

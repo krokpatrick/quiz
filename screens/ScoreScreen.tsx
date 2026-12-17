@@ -6,6 +6,7 @@ import { Result } from '../data/results';
 import { saveResult } from '../storage/storage';
 import { sendResult } from '../api/client';
 import { useTests } from '../data/TestsContext';
+import { useIsOnline } from '../api/network';
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Score'>;
 
@@ -17,6 +18,7 @@ export default function ScoreScreen({ route, navigation }: Props) {
     const [saving, setSaving] = useState(false);
 
     const { tests } = useTests();
+    const online = useIsOnline();
 
     const testName =
         tests.find(test => test.id === testId)?.name
@@ -67,10 +69,10 @@ export default function ScoreScreen({ route, navigation }: Props) {
             };
 
             await saveResult(result);
-
             setSaved(true);
 
             try {
+                if (!online) throw new Error('Offline: result stays on device');
                 await sendResult(result);
                 setSent(true);
             } catch (error) {
@@ -123,6 +125,11 @@ export default function ScoreScreen({ route, navigation }: Props) {
                     : 'Keep practising!'}
             </Text>
 
+            {saved && !sent && (
+                <Text style={styles.offlineNotice}>
+                    Wynik zapisano na urządzeniu. Nie został wysłany do serwera.
+                </Text>
+            )}
             <TextInput
                 style={styles.input}
                 placeholder="Wpisz pseudonim"
@@ -142,12 +149,12 @@ export default function ScoreScreen({ route, navigation }: Props) {
             >
                 <Text style={styles.saveButtonText}>
                     {saving
-                        ? 'Saving and sending...'
+                        ? 'Zapisywanie wyniku...'
                         : sent
                         ? 'Sent'
                         : saved
-                        ? 'Saved on this device'
-                        : 'Save and send result'}
+                        ? 'Zapisano na urządzeniu'
+                        : 'Zapisz wynik'}
                 </Text>
             </Pressable>
 
@@ -165,6 +172,7 @@ export default function ScoreScreen({ route, navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
+    offlineNotice: { color: '#996100', textAlign: 'center', marginBottom: 12 },
     container: {
         flex: 1,
         justifyContent: 'center',

@@ -15,14 +15,26 @@ import { useIsFocused } from '@react-navigation/native';
 
 import { Result } from '../data/results';
 import { fetchResults } from '../api/client';
+import { getResults } from '../storage/storage';
 
 export default function ResultsScreen() {
     const isFocused = useIsFocused();
     return isFocused ? <ResultsContent /> : null;
 }
 
+async function loadResults() {
+    const local = await getResults();
+    try {
+        const remote = await fetchResults();
+        const ids = new Set(remote.map(result => result.id));
+        return [...local.filter(result => !ids.has(result.id)), ...remote];
+    } catch {
+        return local;
+    }
+}
+
 function ResultsContent() {
-    const { data, loading, error, reload } = useRemote(fetchResults);
+    const { data, loading, error, reload } = useRemote(loadResults);
     const results = data ?? [];
 
     function renderResult({ item }: { item: Result }) {

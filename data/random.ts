@@ -14,6 +14,7 @@ export function pickOne<T>(items: readonly T[]): T | undefined {
     return items[Math.floor(Math.random() * items.length)];
 }
 
+// Copy each question together with its own shuffled answers.
 export function shuffleTasks(tasks: readonly Task[]): Task[] {
     return shuffle(tasks.map(task => ({
         ...task,
