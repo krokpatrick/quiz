@@ -8,7 +8,8 @@ import { View, Text, StyleSheet, Pressable } from 'react-native';
 
 import type { Task } from "../data/tasks";
 import { loadTasks } from "../db/repository";
-import { useEffect, useState, useRef } from "react";
+import { shuffleTasks } from '../data/random';
+import { useEffect, useState, useRef, useMemo } from "react";
 import { useIsFocused } from '@react-navigation/native';
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Quiz'>;
@@ -41,10 +42,11 @@ function QuizLoader({ route, navigation }: Props) {
 }
 
 function QuizGame({ tasks, testId, navigation }: { tasks: Task[]; testId: string; navigation: Props['navigation'] }) {
+    const shuffledTasks = useMemo(() => shuffleTasks(tasks), [tasks]);
     const [index, setIndex] = useState(0);
     const [score, setScore] = useState(0);
-    const task = tasks[index];
-    const [remaining, setRemaining] = useState(tasks[0]?.duration ?? 0);
+    const task = shuffledTasks[index];
+    const [remaining, setRemaining] = useState(shuffledTasks[0]?.duration ?? 0);
     const answered = useRef(false);
     
 
@@ -54,11 +56,11 @@ function QuizGame({ tasks, testId, navigation }: { tasks: Task[]; testId: string
         }
         answered.current = true;
         const newScore = score + gained;
-        if (index + 1 >= tasks.length) {
-            navigation.replace('Score', { testId, score: newScore, total: tasks.length });
+        if (index + 1 >= shuffledTasks.length) {
+            navigation.replace('Score', { testId, score: newScore, total: shuffledTasks.length });
         } else {
             setScore(newScore);
-            setRemaining(tasks[index + 1].duration);
+            setRemaining(shuffledTasks[index + 1].duration);
             setIndex(index + 1);
         }
     }
@@ -88,7 +90,7 @@ function QuizGame({ tasks, testId, navigation }: { tasks: Task[]; testId: string
         <View style={styles.container}>
 
             <Text style={styles.progress}>
-                Question {index + 1} / {tasks.length}
+                Question {index + 1} / {shuffledTasks.length}
             </Text>
 
             <Text style={styles.timer}>
