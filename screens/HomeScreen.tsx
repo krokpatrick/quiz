@@ -21,6 +21,15 @@ export default function HomeScreen() {
                 reload={reload}
             />
 
+            <Pressable
+                accessibilityRole="button"
+                onPress={() => void reload(true)}
+                style={styles.refreshButton}
+                disabled={loading}
+            >
+                <Text style={styles.refreshText}>Pobierz najnowsze testy</Text>
+            </Pressable>
+
             {!loading && !error && tests.length === 0 && (
                 <Text style={styles.body}>
                     No tests available.
@@ -51,6 +60,14 @@ const styles = StyleSheet.create({
         flex: 1,
         padding: 16,
     },
+    refreshButton: {
+        padding: 12,
+        marginBottom: 16,
+        backgroundColor: '#1e1192',
+        borderRadius: 8,
+        alignItems: 'center',
+    },
+    refreshText: { color: 'white', fontWeight: 'bold' },
     title: {
         fontFamily: FONTS.heading
     },

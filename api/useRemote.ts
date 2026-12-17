@@ -4,10 +4,10 @@ export type Remote<T> = {
     data: T | null;
     loading: boolean;
     error: string | null;
-    reload: () => Promise<void>;
+    reload: (force?: boolean) => Promise<void>;
 };
 
-export function useRemote<T>(load: () => Promise<T>): Remote<T> {
+export function useRemote<T>(load: (force?: boolean) => Promise<T>): Remote<T> {
     const loadRef = useRef(load);
 
     useEffect(() => {
@@ -20,14 +20,14 @@ export function useRemote<T>(load: () => Promise<T>): Remote<T> {
 
     const generation = useRef(0);
 
-    const reload = useCallback(async () => {
+    const reload = useCallback(async (force = false) => {
         const current = ++generation.current;
 
         setLoading(true);
         setError(null);
 
         try {
-            const value = await loadRef.current();
+            const value = await loadRef.current(force);
 
             if (current === generation.current) {
                 setData(value);
@@ -37,7 +37,7 @@ export function useRemote<T>(load: () => Promise<T>): Remote<T> {
 
             if (current === generation.current) {
                 setError(
-                    'Could not load the data. Check your connection.'
+                    caught instanceof Error ? caught.message : 'Could not load the data. Check your connection.'
                 );
             }
         } finally {
