@@ -21,8 +21,6 @@ export async function getJSON<T>(key: string): Promise<T | null> {
     try {
         return JSON.parse(raw) as T;
     } catch {
-        // A value written by an older version, or half a value after a crash.
-        // A broken entry is treated as no entry - never as a crash.
         await AsyncStorage.removeItem(key);
         return null;
     }

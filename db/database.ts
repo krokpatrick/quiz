@@ -80,7 +80,6 @@ export async function saveTests(tests: TestSummary[], syncedAt?: string): Promis
                 test.id, test.name, test.description, test.numberOfTasks
             );
         }
-        // Commit the timestamp together with successfully saved tests.
         if (syncedAt !== undefined) {
             await db.runAsync(
                 'INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)',

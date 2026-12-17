@@ -4,6 +4,7 @@ import { DrawerContentComponentProps, DrawerContentScrollView, DrawerItem, Drawe
 import { useTests } from "../data/TestsContext";
 import { Text, StyleSheet } from "react-native";
 import RemoteStatus from '../components/RemoteStatus';
+import { pickOne } from '../data/random';
 
 export default function DrawerContent(props: DrawerContentComponentProps) {
 
@@ -50,7 +51,30 @@ export default function DrawerContent(props: DrawerContentComponentProps) {
                     }
                 />
 
-                <Text style={styles.navText}>Wyniki</Text>
+                <DrawerItem
+                    label="Losowy test"
+                    labelStyle={{ fontFamily: FONTS.body, fontWeight: 'normal' }}
+                    onPress={() => {
+                        const chosen = pickOne(tests);
+                        if (!chosen) return;
+                        props.navigation.closeDrawer();
+                        props.navigation.navigate('Main', {
+                            screen: 'Quiz',
+                            params: { testId: chosen.id },
+                        });
+                    }}
+                />
+
+                <DrawerItem
+                    label="Pobierz najnowsze testy"
+                    labelStyle={{ fontFamily: FONTS.body, fontWeight: 'normal' }}
+                    onPress={() => {
+                        props.navigation.closeDrawer();
+                        void reload(true);
+                    }}
+                />
+
+                <Text style={styles.navText}>Testy</Text>
 
                 <RemoteStatus
                     loading={loading}

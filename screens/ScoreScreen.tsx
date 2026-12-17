@@ -66,12 +66,10 @@ export default function ScoreScreen({ route, navigation }: Props) {
                 date: getCurrentDate(),
             };
 
-            // First: always save locally.
             await saveResult(result);
 
             setSaved(true);
 
-            // Second: try to send to the server.
             try {
                 await sendResult(result);
                 setSent(true);
