@@ -1,3 +1,4 @@
+import DataSourceNotice from '../components/DataSourceNotice';
 import { FONTS } from '../styles/fonts';
 
 import { DrawerContentComponentProps, DrawerContentScrollView, DrawerItem, DrawerItemList } from "@react-navigation/drawer";
@@ -8,7 +9,7 @@ import { pickOne } from '../data/random';
 
 export default function DrawerContent(props: DrawerContentComponentProps) {
 
-    const { tests, loading, error, reload } = useTests();
+    const { tests, loading, error, reload, source } = useTests();
     const activeDrawerRoute = props.state.routes[props.state.index];
 
     const mainRoute = props.state.routes.find(
@@ -76,6 +77,7 @@ export default function DrawerContent(props: DrawerContentComponentProps) {
 
                 <Text style={styles.navText}>Testy</Text>
 
+                <DataSourceNotice source={source} />
                 <RemoteStatus
                     loading={loading}
                     error={error}

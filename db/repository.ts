@@ -11,27 +11,32 @@ function parseLastSync(value: string | null): Date | null {
     return Number.isNaN(date.getTime()) ? null : date;
 }
 
-export async function getTests(force = false): Promise<TestSummary[]> {
+export type TestsSource = 'server' | 'cache';
+export type TestsSnapshot = { tests: TestSummary[]; source: TestsSource };
+
+export async function getTestsWithSource(force = false): Promise<TestsSnapshot> {
     const stored = await loadStoredTests();
     const lastSync = parseLastSync(await readMeta(LAST_SYNC));
-
     if (!force && stored.length > 0 && !isStale(lastSync, new Date())) {
         console.log('[tests repository] SQLite (fresh cache)');
-        return stored;
+        return { tests: stored, source: 'cache' };
     }
-
     try {
         const fresh = await fetchTests();
         await saveTests(fresh, new Date().toISOString());
         console.log('[tests repository] server');
-        return fresh;
+        return { tests: fresh, source: 'server' };
     } catch (caught) {
         if (stored.length > 0) {
-            console.log('[tests repository] SQLite (offline fallback)');
-            return stored;
+            console.log('[tests repository] SQLite (network unavailable)');
+            return { tests: stored, source: 'cache' };
         }
-        throw new Error('No internet connection and no saved tests. Connect to the internet and try again.');
+        throw new Error('Brak internetu i zapisanych testów. Połącz się z siecią i spróbuj ponownie.');
     }
+}
+
+export async function getTests(force = false): Promise<TestSummary[]> {
+    return (await getTestsWithSource(force)).tests;
 }
 
 export async function loadTasks(testId: string) {

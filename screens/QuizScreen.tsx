@@ -40,7 +40,7 @@ function QuizLoader({ route, navigation }: Props) {
     }
     return <QuizGame tasks={data ?? []} testId={testId} navigation={navigation} />;
 }
-
+    
 function QuizGame({ tasks, testId, navigation }: { tasks: Task[]; testId: string; navigation: Props['navigation'] }) {
     const shuffledTasks = useMemo(() => shuffleTasks(tasks), [tasks]);
     const [index, setIndex] = useState(0);
