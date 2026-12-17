@@ -4,7 +4,7 @@ import {
     type ReactNode,
 } from 'react';
 
-import { fetchTests } from '../api/client';
+import { loadTests } from '../db/repository';
 import { useRemote, type Remote } from '../api/useRemote';
 import type { TestSummary } from './tests';
 
@@ -16,7 +16,7 @@ export function TestsProvider({
 }: {
     children: ReactNode;
 }) {
-    const remote = useRemote(fetchTests);
+    const remote = useRemote(loadTests);
 
     return (
         <TestsContext.Provider value={remote}>
