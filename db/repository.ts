@@ -1,7 +1,6 @@
 import { fetchTests, fetchTasks } from '../api/client';
 import { getTests, getTasks, saveTests, saveTasks, debugDatabase } from './database';
 
-// fetchTests/fetchTasks already return objects translated by api/adapters.ts.
 export async function loadTests() {
     try {
         const tests = await fetchTests();
