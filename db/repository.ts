@@ -1,27 +1,47 @@
 import { fetchTests, fetchTasks } from '../api/client';
-import { getTests, getTasks, saveTests, saveTasks, debugDatabase } from './database';
+import { loadStoredTests, getTasks, saveTests, saveTasks, readMeta } from './database';
+import { isStale } from './freshness';
+import type { TestSummary } from '../data/tests';
 
-export async function loadTests() {
+const LAST_SYNC = 'testsLastSynced';
+
+function parseLastSync(value: string | null): Date | null {
+    if (value === null) return null;
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date;
+}
+
+export async function getTests(force = false): Promise<TestSummary[]> {
+    const stored = await loadStoredTests();
+    const lastSync = parseLastSync(await readMeta(LAST_SYNC));
+
+    if (!force && stored.length > 0 && !isStale(lastSync, new Date())) {
+        console.log('[tests repository] SQLite (fresh cache)');
+        return stored;
+    }
+
     try {
-        const tests = await fetchTests();
-        await saveTests(tests);
-        await debugDatabase();
-        return tests;
-    } catch (error) {
-        const cached = await getTests();
-        if (cached.length > 0) return cached;
-        throw error;
+        const fresh = await fetchTests();
+        await saveTests(fresh, new Date().toISOString());
+        console.log('[tests repository] server');
+        return fresh;
+    } catch (caught) {
+        if (stored.length > 0) {
+            console.log('[tests repository] SQLite (offline fallback)');
+            return stored;
+        }
+        throw new Error('No internet connection and no saved tests. Connect to the internet and try again.');
     }
 }
 
 export async function loadTasks(testId: string) {
+    const stored = await getTasks(testId);
+    if (stored !== null) return stored;
     try {
         const tasks = await fetchTasks(testId);
         await saveTasks(testId, tasks);
         return tasks;
-    } catch (error) {
-        const cached = await getTasks(testId);
-        if (cached !== null) return cached;
-        throw error;
+    } catch (caught) {
+        throw new Error('No internet connection and no saved questions for this quiz.');
     }
 }

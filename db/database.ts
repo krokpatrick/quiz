@@ -14,17 +14,6 @@ export function getDatabase(): Promise<SQLite.SQLiteDatabase> {
     return databasePromise;
 }
 
-export async function debugDatabase() {
-  const db = await getDatabase();
-
-  const tests = await db.getAllAsync(
-    "SELECT * FROM tests"
-  );
-
-  console.log("SQLITE TEST");
-  console.log(JSON.stringify(tests, null, 2));
-}
-
 let initializationPromise: Promise<void> | null = null;
 
 export function initializeDatabase(): Promise<void> {
@@ -72,7 +61,7 @@ export async function getTest(id: string): Promise<TestSummary | null> {
     );
 }
 
-export async function getTests(): Promise<TestSummary[]> {
+export async function loadStoredTests(): Promise<TestSummary[]> {
     await initializeDatabase();
     const db = await getDatabase();
     return db.getAllAsync<TestSummary>(
@@ -80,7 +69,7 @@ export async function getTests(): Promise<TestSummary[]> {
     );
 }
 
-export async function saveTests(tests: TestSummary[]): Promise<void> {
+export async function saveTests(tests: TestSummary[], syncedAt?: string): Promise<void> {
     await initializeDatabase();
     const db = await getDatabase();
     await db.withTransactionAsync(async () => {
@@ -91,10 +80,13 @@ export async function saveTests(tests: TestSummary[]): Promise<void> {
                 test.id, test.name, test.description, test.numberOfTasks
             );
         }
-        await db.runAsync(
-            'INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)',
-            'testsLastSynced', new Date().toISOString()
-        );
+        // Commit the timestamp together with successfully saved tests.
+        if (syncedAt !== undefined) {
+            await db.runAsync(
+                'INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)',
+                'testsLastSynced', syncedAt
+            );
+        }
     });
 }
 
@@ -114,4 +106,21 @@ export async function getTasks(testId: string): Promise<Task[] | null> {
         'SELECT payload FROM tasks WHERE testId = ?', testId
     );
     return row ? JSON.parse(row.payload) as Task[] : null;
+}
+
+export async function readMeta(key: string): Promise<string | null> {
+    await initializeDatabase();
+    const db = await getDatabase();
+    const row = await db.getFirstAsync<{ value: string }>(
+        'SELECT value FROM meta WHERE key = ?', key
+    );
+    return row?.value ?? null;
+}
+
+export async function writeMeta(key: string, value: string): Promise<void> {
+    await initializeDatabase();
+    const db = await getDatabase();
+    await db.runAsync(
+        'INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)', key, value
+    );
 }
