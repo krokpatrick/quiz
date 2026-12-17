@@ -15,15 +15,27 @@ import { Roboto_400Regular } from '@expo-google-fonts/roboto';
 import { FONTS } from './styles/fonts.ts';
 
 import { TestsProvider } from './data/TestsContext';
+import { initializeDatabase } from './db/database';
 
 export default function App() {
 
   const [accepted, setAccepted] = useState<boolean | null>(null);
+  const [dbReady, setDbReady] = useState(false);
+  const [dbError, setDbError] = useState(false);
 
   const [fontsReady] = useFonts({
     [FONTS.heading]: LibreCaslonCondensed_700Bold,
     [FONTS.body]: Roboto_400Regular,
   });
+
+useEffect(() => {
+  initializeDatabase()
+    .then(() => setDbReady(true))
+    .catch(error => {
+      console.error('Database initialization failed:', error);
+      setDbError(true);
+    });
+}, []);
 
 useEffect(() => {
   async function checkAcceptance() {
@@ -57,7 +69,11 @@ useEffect(() => {
     }
   }
 
-  if (accepted === null || !fontsReady) {
+  if (dbError) {
+    return <View style={styles.loading}><Text>Could not initialize the local database.</Text></View>;
+  }
+
+  if (accepted === null || !fontsReady || !dbReady) {
     return (
       <View style={styles.loading}>
         <ActivityIndicator size="large" />

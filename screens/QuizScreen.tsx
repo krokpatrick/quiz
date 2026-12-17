@@ -7,7 +7,7 @@ import { HomeStackParamList } from "../navigation/types";
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 
 import type { Task } from "../data/tasks";
-import { fetchTasks } from "../api/client";
+import { loadTasks } from "../db/repository";
 import { useEffect, useState, useRef } from "react";
 import { useIsFocused } from '@react-navigation/native';
 
@@ -32,7 +32,7 @@ export default function QuizScreen({ route, navigation }: Props) {
 function QuizLoader({ route, navigation }: Props) {
     const { testId } = route.params;
 
-    const { data, loading, error, reload } = useRemote(() => fetchTasks(testId));
+    const { data, loading, error, reload } = useRemote(() => loadTasks(testId));
 
     if (loading || error) {
         return <RemoteStatus loading={loading} error={error} reload={reload} />;
